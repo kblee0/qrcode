@@ -34,7 +34,7 @@
     font-size: 15px;
   }
 
-  #fullscreen-overlay {
+  #qrcode-overlay {
     display: none;
     position: fixed;
     inset: 0;
@@ -44,11 +44,11 @@
     justify-content: center;
     cursor: pointer;
   }
-  #fullscreen-overlay.open {
+  #qrcode-overlay.open {
     display: flex;
   }
-  #fullscreen-qrcode img,
-  #fullscreen-qrcode canvas {
+  #qrcode img,
+  #qrcode canvas {
     width: min(96vw, 96vh) !important;
     height: min(96vw, 96vh) !important;
     image-rendering: pixelated;
@@ -62,8 +62,8 @@
   <button id="generate-btn" onclick="makeCode()">QR 생성</button>
   <textarea id="text" placeholder="변환할 텍스트나 URL 입력" oninput="updateButtonText()"></textarea>
 
-  <div id="fullscreen-overlay" onclick="closeFullscreen()">
-    <div id="fullscreen-qrcode"></div>
+  <div id="qrcode-overlay" onclick="closeFullscreen()">
+    <div id="qrcode"></div>
   </div>
 
   <!-- 아래 script 태그 안에 qrcode.min.js 전체 내용을 복사해서 붙여넣기 -->
@@ -71,12 +71,12 @@
     /* qrcode.min.js 코드 삽입 영역 */
   </script>
   <script>
-    var fullscreenQrcode = new QRCode(document.getElementById("fullscreen-qrcode"), {
+    var qrcode = new QRCode(document.getElementById("qrcode"), {
       width: 512,
       height: 512,
-      correctLevel: QRCode.CorrectLevel.M
+      correctLevel: QRCode.CorrectLevel.L
     });
-    var overlay = document.getElementById("fullscreen-overlay");
+    var overlay = document.getElementById("qrcode-overlay");
     var elText = document.getElementById("text");
     var generateBtn = document.getElementById("generate-btn");
 
@@ -93,14 +93,14 @@
         return;
       }
       var byteLen = getByteLength(elText.value);
-      generateBtn.textContent = "QR 생성 (길이: " + byteLen.toLocaleString("ko-KR") + " / 2,328 byte)";
+      generateBtn.textContent = "QR 생성 (길이: " + byteLen.toLocaleString("ko-KR") + " / 2,950 byte)";
     }
 
     function makeCode() {
       if (!elText.value) return;
 
       try {
-        fullscreenQrcode.makeCode(elText.value);
+        qrcode.makeCode(elText.value);
       } catch (e) {
         alert("QR 코드 생성 오류: " + (e && e.message ? e.message : "입력값이 너무 깁니다."));
         return;
