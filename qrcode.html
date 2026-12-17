@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>Offline QR Generator</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    font-family: sans-serif;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h2 {
+    margin: 0;
+  }
+  #generate-btn {
+    align-self: flex-start;
+    padding: 8px 16px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  textarea {
+    width: 100%;
+    flex: 1;
+    box-sizing: border-box;
+    resize: none;
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  #fullscreen-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  #fullscreen-overlay.open {
+    display: flex;
+  }
+  #fullscreen-qrcode img,
+  #fullscreen-qrcode canvas {
+    width: min(96vw, 96vh) !important;
+    height: min(96vw, 96vh) !important;
+    image-rendering: pixelated;
+    display: block;
+  }
+</style>
+<script type="text/javascript" src="qrcode.js"></script>
+</head>
+<body>
+  <h2>QR Code Generator</h2>
+  <button id="generate-btn" onclick="makeCode()">QR 생성</button>
+  <textarea id="text" placeholder="변환할 텍스트나 URL 입력" oninput="updateButtonText()"></textarea>
+
+  <div id="fullscreen-overlay" onclick="closeFullscreen()">
+    <div id="fullscreen-qrcode"></div>
+  </div>
+
+  <!-- 아래 script 태그 안에 qrcode.min.js 전체 내용을 복사해서 붙여넣기 -->
+  <script>
+    /* qrcode.min.js 코드 삽입 영역 */
+  </script>
+  <script>
+    var fullscreenQrcode = new QRCode(document.getElementById("fullscreen-qrcode"), {
+      width: 512,
+      height: 512,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    var overlay = document.getElementById("fullscreen-overlay");
+    var elText = document.getElementById("text");
+    var generateBtn = document.getElementById("generate-btn");
+
+    function getByteLength(str) {
+      if (window.TextEncoder) {
+        return new TextEncoder().encode(str).length;
+      }
+      return encodeURI(str).replace(/%[0-9a-fA-F]{2}/g, "a").length;
+    }
+
+    function updateButtonText() {
+      if (!elText.value) {
+        generateBtn.textContent = "QR 생성";
+        return;
+      }
+      var byteLen = getByteLength(elText.value);
+      generateBtn.textContent = "QR 생성 (길이: " + byteLen.toLocaleString("ko-KR") + " / 2,328 byte)";
+    }
+
+    function makeCode() {
+      if (!elText.value) return;
+
+      try {
+        fullscreenQrcode.makeCode(elText.value);
+      } catch (e) {
+        alert("QR 코드 생성 오류: " + (e && e.message ? e.message : "입력값이 너무 깁니다."));
+        return;
+      }
+
+      overlay.classList.add("open");
+      if (overlay.requestFullscreen) {
+        overlay.requestFullscreen().catch(function () {});
+      }
+    }
+
+    function closeFullscreen() {
+      overlay.classList.remove("open");
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(function () {});
+      }
+    }
+
+    document.addEventListener("fullscreenchange", function () {
+      if (!document.fullscreenElement) {
+        overlay.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && overlay.classList.contains("open")) {
+        closeFullscreen();
+      }
+    });
+
+    updateButtonText();
+  </script>
+</body>
+</html>
